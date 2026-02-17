@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { getStateCallbacks } from "colyseus.js";
 import { useGame } from "../../contexts/GameContext";
 import { MessageType, ServerEvent } from "@cybercade/shared";
 import type { FragmentDiscoveredEvent, VaultResetEvent } from "@cybercade/shared";
@@ -9,20 +10,20 @@ interface Fragment {
   discoveredBy: string;
 }
 
-// Placeholder objects for the grid -- actual content comes from server via INTERACT_OBJECT
+// Objects match server-side PASSWORD_WALL_OBJECTS — content comes via INTERACT_OBJECT
 const GRID_OBJECTS = [
-  { id: "obj-01", label: "Server Rack", icon: "[]" },
-  { id: "obj-02", label: "Workstation", icon: "[]" },
-  { id: "obj-03", label: "Whiteboard", icon: "[]" },
-  { id: "obj-04", label: "Filing Cabinet", icon: "[]" },
-  { id: "obj-05", label: "Monitor", icon: "[]" },
-  { id: "obj-06", label: "Sticky Notes", icon: "[]" },
-  { id: "obj-07", label: "Coffee Mug", icon: "[]" },
-  { id: "obj-08", label: "USB Drive", icon: "[]" },
-  { id: "obj-09", label: "Desk Phone", icon: "[]" },
-  { id: "obj-10", label: "Printer", icon: "[]" },
-  { id: "obj-11", label: "Badge Reader", icon: "[]" },
-  { id: "obj-12", label: "Trash Bin", icon: "[]" },
+  { id: "sticky-note-red", label: "Red Sticky Note", icon: "[]" },
+  { id: "whiteboard-corner", label: "Whiteboard Corner", icon: "[]" },
+  { id: "keyboard-underside", label: "Under the Keyboard", icon: "[]" },
+  { id: "coffee-mug", label: "Coffee Mug", icon: "[]" },
+  { id: "sticky-note-yellow", label: "Yellow Sticky Note", icon: "[]" },
+  { id: "desk-drawer", label: "Desk Drawer", icon: "[]" },
+  { id: "monitor-sticky", label: "Monitor Sticky", icon: "[]" },
+  { id: "poster-wall", label: "Security Poster", icon: "[]" },
+  { id: "phone-case", label: "Phone Case", icon: "[]" },
+  { id: "filing-cabinet", label: "Filing Cabinet", icon: "[]" },
+  { id: "calendar", label: "Desk Calendar", icon: "[]" },
+  { id: "coaster", label: "Mouse Pad", icon: "[]" },
 ];
 
 export function PasswordWallPuzzle() {
@@ -41,18 +42,19 @@ export function PasswordWallPuzzle() {
   useEffect(() => {
     if (!room) return;
 
+    const $ = getStateCallbacks(room);
     const pw = room.state.passwordWall;
 
-    pw.listen("totalFragments", (v: number) => setTotalFragments(v));
-    pw.listen("discoveredCount", (v: number) => setDiscoveredCount(v));
-    pw.listen("vaultOpen", (v: boolean) => setVaultOpen(v));
-    pw.listen("submitBufferPlayer", (v: string) => {
+    $(pw).listen("totalFragments", (v: number) => setTotalFragments(v));
+    $(pw).listen("discoveredCount", (v: number) => setDiscoveredCount(v));
+    $(pw).listen("vaultOpen", (v: boolean) => setVaultOpen(v));
+    $(pw).listen("submitBufferPlayer", (v: string) => {
       setSubmitBuffer(v);
       if (v && v !== room.sessionId) {
         setWaitingForPartner(false);
       }
     });
-    pw.listen("lastResetReason", (v: string) => {
+    $(pw).listen("lastResetReason", (v: string) => {
       if (v) {
         setResetMessage(v === "wrong_password"
           ? "Wrong password! Vault has been reset."
@@ -64,7 +66,7 @@ export function PasswordWallPuzzle() {
       }
     });
 
-    pw.discoveredFragments.onAdd((_value: boolean, key: string) => {
+    $(pw).discoveredFragments.onAdd((_value: boolean, key: string) => {
       setDiscoveredIds(prev => new Set([...prev, key]));
     });
 

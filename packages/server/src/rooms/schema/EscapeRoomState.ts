@@ -1,4 +1,4 @@
-import { Schema, type, MapSchema, ArraySchema } from "@colyseus/schema";
+import { Schema, defineTypes, MapSchema, ArraySchema } from "@colyseus/schema";
 import { PlayerState } from "./PlayerState.js";
 import { PuzzleState } from "./PuzzleState.js";
 import { ChatMessage } from "./ChatMessage.js";
@@ -6,18 +6,45 @@ import { InboxPuzzleState } from "./InboxPuzzleState.js";
 import { PasswordWallState } from "./PasswordWallState.js";
 
 export class EscapeRoomState extends Schema {
-  @type("string") status: string = "waiting";
-  @type("string") roomCode: string = "";
-  @type("number") timerEnd: number = 0;
-  @type("number") teamScore: number = 0;
-  @type("number") currentPuzzleIndex: number = 0;
-  @type("string") hostSessionId: string = "";
+  status!: string;
+  roomCode!: string;
+  timerEnd!: number;
+  teamScore!: number;
+  currentPuzzleIndex!: number;
+  hostSessionId!: string;
 
-  @type({ map: PlayerState }) players = new MapSchema<PlayerState>();
-  @type([PuzzleState]) puzzles = new ArraySchema<PuzzleState>();
-  @type([ChatMessage]) chat = new ArraySchema<ChatMessage>();
+  players!: MapSchema<PlayerState>;
+  puzzles!: ArraySchema<PuzzleState>;
+  chat!: ArraySchema<ChatMessage>;
 
-  // Puzzle-specific states
-  @type(InboxPuzzleState) inboxPuzzle: InboxPuzzleState = new InboxPuzzleState();
-  @type(PasswordWallState) passwordWall: PasswordWallState = new PasswordWallState();
+  inboxPuzzle!: InboxPuzzleState;
+  passwordWall!: PasswordWallState;
+
+  constructor() {
+    super();
+    this.status = "waiting";
+    this.roomCode = "";
+    this.timerEnd = 0;
+    this.teamScore = 0;
+    this.currentPuzzleIndex = 0;
+    this.hostSessionId = "";
+    this.players = new MapSchema<PlayerState>();
+    this.puzzles = new ArraySchema<PuzzleState>();
+    this.chat = new ArraySchema<ChatMessage>();
+    this.inboxPuzzle = new InboxPuzzleState();
+    this.passwordWall = new PasswordWallState();
+  }
 }
+defineTypes(EscapeRoomState, {
+  status: "string",
+  roomCode: "string",
+  timerEnd: "number",
+  teamScore: "number",
+  currentPuzzleIndex: "number",
+  hostSessionId: "string",
+  players: { map: PlayerState },
+  puzzles: [PuzzleState],
+  chat: [ChatMessage],
+  inboxPuzzle: InboxPuzzleState,
+  passwordWall: PasswordWallState,
+});

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { getStateCallbacks } from "colyseus.js";
 import { useGame } from "../contexts/GameContext";
 import { MessageType, MAX_CHAT_LENGTH } from "@cybercade/shared";
 
@@ -17,7 +18,9 @@ export function ChatPanel() {
   useEffect(() => {
     if (!room) return;
 
-    room.state.chat.onAdd((msg: any) => {
+    const $ = getStateCallbacks(room);
+
+    $(room.state).chat.onAdd((msg: any) => {
       setMessages(prev => [...prev, {
         sender: msg.sender,
         text: msg.text,

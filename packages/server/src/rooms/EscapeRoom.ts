@@ -38,6 +38,7 @@ export class EscapeRoom extends Room<EscapeRoomState> {
   onCreate(options: any) {
     this.setState(new EscapeRoomState());
     this.state.roomCode = generateRoomCode();
+    this.setMetadata({ roomCode: this.state.roomCode });
 
     // Initialize puzzle states for the vertical slice (2 puzzles)
     const puzzleIds = [PuzzleId.SUSPICIOUS_INBOX, PuzzleId.PASSWORD_WALL];

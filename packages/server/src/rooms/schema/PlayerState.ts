@@ -1,11 +1,31 @@
-import { Schema, type, ArraySchema } from "@colyseus/schema";
+import { Schema, defineTypes, ArraySchema } from "@colyseus/schema";
 
 export class PlayerState extends Schema {
-  @type("string") sessionId: string = "";
-  @type("string") displayName: string = "";
-  @type("string") role: string = "";
-  @type("boolean") connected: boolean = true;
-  @type("number") score: number = 0;
-  @type("number") hintsUsed: number = 0;
-  @type(["string"]) inventory = new ArraySchema<string>();
+  sessionId!: string;
+  displayName!: string;
+  role!: string;
+  connected!: boolean;
+  score!: number;
+  hintsUsed!: number;
+  inventory!: ArraySchema<string>;
+
+  constructor() {
+    super();
+    this.sessionId = "";
+    this.displayName = "";
+    this.role = "";
+    this.connected = true;
+    this.score = 0;
+    this.hintsUsed = 0;
+    this.inventory = new ArraySchema<string>();
+  }
 }
+defineTypes(PlayerState, {
+  sessionId: "string",
+  displayName: "string",
+  role: "string",
+  connected: "boolean",
+  score: "number",
+  hintsUsed: "number",
+  inventory: ["string"],
+});

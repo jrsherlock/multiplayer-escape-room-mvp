@@ -1,12 +1,34 @@
-import { Schema, type, MapSchema } from "@colyseus/schema";
+import { Schema, defineTypes, MapSchema } from "@colyseus/schema";
 
 export class PasswordWallState extends Schema {
-  @type({ map: "boolean" }) discoveredFragments = new MapSchema<boolean>();
-  @type("number") totalFragments: number = 4;
-  @type("number") discoveredCount: number = 0;
-  @type("boolean") vaultOpen: boolean = false;
-  @type("string") submitBufferPlayer: string = "";
-  @type("number") submitBufferTimestamp: number = 0;
-  @type("number") resetCount: number = 0;
-  @type("string") lastResetReason: string = "";
+  discoveredFragments!: MapSchema<boolean>;
+  totalFragments!: number;
+  discoveredCount!: number;
+  vaultOpen!: boolean;
+  submitBufferPlayer!: string;
+  submitBufferTimestamp!: number;
+  resetCount!: number;
+  lastResetReason!: string;
+
+  constructor() {
+    super();
+    this.discoveredFragments = new MapSchema<boolean>();
+    this.totalFragments = 4;
+    this.discoveredCount = 0;
+    this.vaultOpen = false;
+    this.submitBufferPlayer = "";
+    this.submitBufferTimestamp = 0;
+    this.resetCount = 0;
+    this.lastResetReason = "";
+  }
 }
+defineTypes(PasswordWallState, {
+  discoveredFragments: { map: "boolean" },
+  totalFragments: "number",
+  discoveredCount: "number",
+  vaultOpen: "boolean",
+  submitBufferPlayer: "string",
+  submitBufferTimestamp: "number",
+  resetCount: "number",
+  lastResetReason: "string",
+});

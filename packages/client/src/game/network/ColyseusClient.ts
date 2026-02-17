@@ -15,7 +15,11 @@ class ColyseusManager {
     return this.room;
   }
 
-  async joinRoom(roomId: string, displayName: string): Promise<Room> {
+  async joinRoom(roomCode: string, displayName: string): Promise<Room> {
+    // Look up internal room ID from custom room code
+    const res = await fetch(`/api/rooms/${encodeURIComponent(roomCode)}`);
+    if (!res.ok) throw new Error(`room "${roomCode}" not found`);
+    const { roomId } = await res.json();
     this.room = await this.client.joinById(roomId, { displayName });
     return this.room;
   }

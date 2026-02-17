@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { getStateCallbacks } from "colyseus.js";
 import { useGame } from "../contexts/GameContext";
 import { ServerEvent, PuzzleId } from "@cybercade/shared";
 import { TimerDisplay } from "./TimerDisplay";
@@ -34,30 +35,32 @@ export function GameShell() {
   useEffect(() => {
     if (!room) return;
 
-    room.state.listen("status", (value: string) => {
+    const $ = getStateCallbacks(room);
+
+    $(room.state).listen("status", (value: string) => {
       setGameStatus(value);
       if (value === "escaped" || value === "timeout") {
         navigate("/debrief");
       }
     });
 
-    room.state.listen("currentPuzzleIndex", (value: number) => {
+    $(room.state).listen("currentPuzzleIndex", (value: number) => {
       setCurrentPuzzleIndex(value);
       setSolvedNotice(null);
     });
 
-    room.state.listen("teamScore", (value: number) => {
+    $(room.state).listen("teamScore", (value: number) => {
       setTeamScore(value);
     });
 
-    room.state.puzzles.onAdd((puzzle: any, index: number) => {
+    $(room.state).puzzles.onAdd((puzzle: any, index: number) => {
       setPuzzles(prev => {
         const next = [...prev];
         next[index] = { id: puzzle.id, status: puzzle.status };
         return next;
       });
 
-      puzzle.listen("status", (val: string) => {
+      $(puzzle).listen("status", (val: string) => {
         setPuzzles(prev => prev.map((p, i) => i === index ? { ...p, status: val } : p));
       });
     });

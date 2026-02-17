@@ -4,23 +4,24 @@
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
-    "dev": "ts-node-dev --respawn src/index.ts",
+    "dev": "tsx watch src/index.ts",
     "clean": "rm -rf dist",
     "start": "node dist/index.js"
   },
   "dependencies": {
-    "colyseus": "^0.16",
-    "@colyseus/monitor": "^0.16",
     "@colyseus/command": "latest",
+    "@colyseus/monitor": "^0.16",
+    "@cybercade/shared": "*",
     "@supabase/supabase-js": "^2",
-    "express": "^4",
-    "redis": "^4",
+    "colyseus": "^0.16",
     "dotenv": "^16",
-    "@cybercade/shared": "*"
+    "express": "^4",
+    "redis": "^4"
   },
   "devDependencies": {
     "@types/express": "^4",
+    "@types/node": "^20",
     "ts-node-dev": "^2",
-    "@types/node": "^20"
+    "tsx": "^4.21.0"
   }
 }

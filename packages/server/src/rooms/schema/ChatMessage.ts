@@ -1,7 +1,19 @@
-import { Schema, type } from "@colyseus/schema";
+import { Schema, defineTypes } from "@colyseus/schema";
 
 export class ChatMessage extends Schema {
-  @type("string") sender: string = "";
-  @type("string") text: string = "";
-  @type("number") timestamp: number = 0;
+  sender!: string;
+  text!: string;
+  timestamp!: number;
+
+  constructor() {
+    super();
+    this.sender = "";
+    this.text = "";
+    this.timestamp = 0;
+  }
 }
+defineTypes(ChatMessage, {
+  sender: "string",
+  text: "string",
+  timestamp: "number",
+});

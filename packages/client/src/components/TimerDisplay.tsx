@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { getStateCallbacks } from "colyseus.js";
 import { useGame } from "../contexts/GameContext";
 import { TIMER_WARNING_MS, TIMER_URGENT_MS, TIMER_CRITICAL_MS } from "@cybercade/shared";
 
@@ -10,7 +11,9 @@ export function TimerDisplay() {
   useEffect(() => {
     if (!room) return;
 
-    room.state.listen("timerEnd", (value: number) => {
+    const $ = getStateCallbacks(room);
+
+    $(room.state).listen("timerEnd", (value: number) => {
       setTimerEnd(value);
     });
   }, [room]);

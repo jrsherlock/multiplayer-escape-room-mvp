@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, ReactNode } from "react";
-import { Room } from "colyseus.js";
+import { Room, getStateCallbacks } from "colyseus.js";
 import { colyseusManager } from "../game/network/ColyseusClient";
 
 interface GameState {
@@ -28,10 +28,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const createRoom = useCallback(async (displayName: string) => {
     const room = await colyseusManager.createRoom(displayName);
+    // Listen for roomCode from server state (may arrive after create resolves)
+    const $ = getStateCallbacks(room);
+    $(room.state).listen("roomCode", (code: string) => {
+      if (code) setState(prev => ({ ...prev, roomCode: code }));
+    });
     setState(prev => ({
       ...prev,
       room,
-      roomCode: room.id,
+      roomCode: (room.state as any).roomCode || room.id,
       isConnected: true,
       playerName: displayName,
     }));

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { getStateCallbacks } from "colyseus.js";
 import { useGame } from "../../contexts/GameContext";
 import { MessageType, InboxView } from "@cybercade/shared";
 
@@ -24,8 +25,10 @@ export function InboxPuzzle() {
   useEffect(() => {
     if (!room) return;
 
+    const $ = getStateCallbacks(room);
+
     // Load initial emails
-    room.state.inboxPuzzle.emails.onAdd((email: any) => {
+    $(room.state.inboxPuzzle).emails.onAdd((email: any) => {
       setEmails(prev => [...prev, {
         id: email.id,
         subject: email.subject,
@@ -39,21 +42,21 @@ export function InboxPuzzle() {
     });
 
     // Listen for flag changes
-    room.state.inboxPuzzle.flagged.onAdd((value: boolean, key: string) => {
+    $(room.state.inboxPuzzle).flagged.onAdd((value: boolean, key: string) => {
       setFlagged(prev => ({ ...prev, [key]: value }));
     });
-    room.state.inboxPuzzle.flagged.onChange((value: boolean, key: string) => {
+    $(room.state.inboxPuzzle).flagged.onChange((value: boolean, key: string) => {
       setFlagged(prev => ({ ...prev, [key]: value }));
     });
 
     // Get view assignment
-    room.state.inboxPuzzle.viewAssignment.onAdd((value: string, key: string) => {
+    $(room.state.inboxPuzzle).viewAssignment.onAdd((value: string, key: string) => {
       if (key === room.sessionId) {
         setViewAssignment(value);
       }
     });
 
-    room.state.inboxPuzzle.listen("submitted", (value: boolean) => {
+    $(room.state.inboxPuzzle).listen("submitted", (value: boolean) => {
       setSubmitted(value);
     });
   }, [room]);

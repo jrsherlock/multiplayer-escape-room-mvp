@@ -1,25 +1,56 @@
-import { Schema, type, ArraySchema, MapSchema } from "@colyseus/schema";
+import { Schema, defineTypes, ArraySchema, MapSchema } from "@colyseus/schema";
 
 export class EmailState extends Schema {
-  @type("string") id: string = "";
-  @type("string") subject: string = "";
-  @type("string") senderName: string = "";
-  @type("string") senderEmail: string = "";
-  @type("string") preview: string = "";
-  @type("boolean") hasAttachment: boolean = false;
+  id!: string;
+  subject!: string;
+  senderName!: string;
+  senderEmail!: string;
+  preview!: string;
+  hasAttachment!: boolean;
+  // Scanner-only fields — filtered using StateView in v0.16+
+  actualUrl!: string;
+  attachmentAnalysis!: string;
 
-  // Scanner-only fields — these will be filtered using StateView in v0.16+
-  // The server will only include these for clients assigned the "scanner" view
-  @type("string") actualUrl: string = "";
-  @type("string") attachmentAnalysis: string = "";
-
-  // Server-only — NEVER synced to any client (not in schema)
-  // isPhishing is stored separately in the puzzle logic, not in the Schema
+  constructor() {
+    super();
+    this.id = "";
+    this.subject = "";
+    this.senderName = "";
+    this.senderEmail = "";
+    this.preview = "";
+    this.hasAttachment = false;
+    this.actualUrl = "";
+    this.attachmentAnalysis = "";
+  }
 }
+defineTypes(EmailState, {
+  id: "string",
+  subject: "string",
+  senderName: "string",
+  senderEmail: "string",
+  preview: "string",
+  hasAttachment: "boolean",
+  actualUrl: "string",
+  attachmentAnalysis: "string",
+});
 
 export class InboxPuzzleState extends Schema {
-  @type([EmailState]) emails = new ArraySchema<EmailState>();
-  @type({ map: "boolean" }) flagged = new MapSchema<boolean>();
-  @type({ map: "string" }) viewAssignment = new MapSchema<string>(); // sessionId -> "inbox" | "scanner"
-  @type("boolean") submitted: boolean = false;
+  emails!: ArraySchema<EmailState>;
+  flagged!: MapSchema<boolean>;
+  viewAssignment!: MapSchema<string>;
+  submitted!: boolean;
+
+  constructor() {
+    super();
+    this.emails = new ArraySchema<EmailState>();
+    this.flagged = new MapSchema<boolean>();
+    this.viewAssignment = new MapSchema<string>();
+    this.submitted = false;
+  }
 }
+defineTypes(InboxPuzzleState, {
+  emails: [EmailState],
+  flagged: { map: "boolean" },
+  viewAssignment: { map: "string" },
+  submitted: "boolean",
+});

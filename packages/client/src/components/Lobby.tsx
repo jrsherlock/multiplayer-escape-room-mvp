@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { getStateCallbacks } from "colyseus.js";
 import { useGame } from "../contexts/GameContext";
 import { MessageType } from "@cybercade/shared";
 
@@ -23,32 +24,34 @@ export function Lobby() {
   useEffect(() => {
     if (!room) return;
 
-    room.state.listen("hostSessionId", (value: string) => {
+    const $ = getStateCallbacks(room);
+
+    $(room.state).listen("hostSessionId", (value: string) => {
       setHostSessionId(value);
     });
 
-    room.state.listen("status", (value: string) => {
+    $(room.state).listen("status", (value: string) => {
       if (value === "briefing" || value === "playing") {
         navigate("/game");
       }
     });
 
-    room.state.players.onAdd((player: any, sessionId: string) => {
+    $(room.state).players.onAdd((player: any, sessionId: string) => {
       setPlayers(prev => {
         const filtered = prev.filter(p => p.sessionId !== sessionId);
         return [...filtered, { sessionId, displayName: player.displayName, connected: player.connected }];
       });
 
-      player.listen("connected", (val: boolean) => {
+      $(player).listen("connected", (val: boolean) => {
         setPlayers(prev => prev.map(p => p.sessionId === sessionId ? { ...p, connected: val } : p));
       });
 
-      player.listen("displayName", (val: string) => {
+      $(player).listen("displayName", (val: string) => {
         setPlayers(prev => prev.map(p => p.sessionId === sessionId ? { ...p, displayName: val } : p));
       });
     });
 
-    room.state.players.onRemove((_player: any, sessionId: string) => {
+    $(room.state).players.onRemove((_player: any, sessionId: string) => {
       setPlayers(prev => prev.filter(p => p.sessionId !== sessionId));
     });
 
