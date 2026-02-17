@@ -1,0 +1,26 @@
+{
+  "name": "@cybercade/server",
+  "version": "0.0.1",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "ts-node-dev --respawn src/index.ts",
+    "clean": "rm -rf dist",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "colyseus": "^0.16",
+    "@colyseus/monitor": "^0.16",
+    "@colyseus/command": "latest",
+    "@supabase/supabase-js": "^2",
+    "express": "^4",
+    "redis": "^4",
+    "dotenv": "^16",
+    "@cybercade/shared": "*"
+  },
+  "devDependencies": {
+    "@types/express": "^4",
+    "ts-node-dev": "^2",
+    "@types/node": "^20"
+  }
+}
